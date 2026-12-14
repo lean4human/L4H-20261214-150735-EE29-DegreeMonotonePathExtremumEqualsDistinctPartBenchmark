@@ -1,5 +1,6 @@
 import Mathlib.Algebra.Order.BigOperators.Group.List
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import Mathlib.Combinatorics.SimpleGraph.Paths
 import Mathlib.Data.List.Chain
 import Mathlib.Data.Nat.Choose.Basic
 
