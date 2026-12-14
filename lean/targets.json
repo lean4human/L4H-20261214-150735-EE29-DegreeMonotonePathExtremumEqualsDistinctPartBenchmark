@@ -12,19 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "d9ad6a8c91f2879f6bcab830259a280d13e8d0ba59d87de63fa8037484f12423",
-      "source": {
-        "revision": "e5debb549988b58c780d7ca9b84fe07e25555e73",
-        "path": "README.md",
-        "sha256": "1745e7756699aff851b0f970d81b225fad88e79d76d14b47ca39a24a5f8fa31b",
-        "authors": [
-          "Yair Caro",
-          "Zsolt Tuza"
-        ],
-        "locator": "Yair Caro and Zsolt Tuza, The Albertson–Turán problem and degree-monotone paths, arXiv:2612.16388v1, 10 December 2026. Section 6, item 1, printed and PDF p. 11, universal equality.",
-        "prior_credit": "Caro and Tuza establish equality above an explicit threshold. Caro, Lauri and Zarb jointly proposed a related equality in 2014. Trureturing gives a complete formal refutation of the 2026 universal equality using a connected graph on 49 vertices."
-      },
       "reading": {
         "en": {
           "statement": "A simple path in a graph $G$ is degree-monotone if the degrees of its vertices in $G$ are nondecreasing or nonincreasing in path order. Let $mp(G)$ be the largest number of vertices on such a path.\n\nLet $g(n,r+1)$ be the maximum number of edges of a finite undirected simple graph $G$ on $n$ vertices with $mp(G)\\le r$, allowing disconnected graphs. Let $f(n,r+1)$ be the maximum of the following expression over integer part sizes with $1\\le a_1<\\cdots<a_r$ and $\\sum_{i=1}^r a_i=n$.\n\n$$\n\\binom{n}{2}-\\sum_{i=1}^{r}\\binom{a_i}{2}\n$$\n\nCorollary 10 of Caro and Tuza proves that $g(n,r+1)=f(n,r+1)$ whenever $n$ is at or above an explicit $O(r^4)$ threshold. As a separate classification problem, the same item asks, for each fixed $r$, for the largest or all orders $n$ in the stated range for which some non-complete $r$-partite graph $G$ on $n$ vertices satisfies $mp(G)\\le r$ and has strictly more than $f(n,r+1)$ edges.\n\nDoes $g(n,r+1)=f(n,r+1)$ hold for every integer pair $r,n$ in the range below?",
@@ -36,7 +23,44 @@
           "title": "度单调路径的图边数极值与互异分部基准是否总相等",
           "value": "该目标询问从三角数门槛起，互异分部大小是否总能确定度单调路径阶数受限时的图边数极值。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "r=2、n=3 是最小合法对。三角数门槛处唯一的分部列表是 1,…,r。单点路径满足两个弱链关系，等度相邻的不同顶点可以同时符合两种方向。空边图仍有单点路径。低于三角数时分部集合为空，外层蕴含排除这些参数。",
+        "correspondence": {
+          "conclusion": "对每对合法 r,n，存在依赖该参数对的一个 m，同时在两组边数中取到并支配各组中的所有元素。两组各自非空且有界，因而等价于原问的两个最大值相等。",
+          "correspondence": "把任意 n 顶点图沿双射搬到 Fin n 保持边、度数与路径。两个参数下界使整数域与自然数域一一对应。每组无序分部大小唯一升序化，得分集合的成员由合法见证给出，多个相同得分的见证共享同一个成员。",
+          "definitions": "第 2 页用原图度数定义度单调路径，以顶点数定义其最大阶 mp(G)，并在所有满足 mp(G)≤r 的 n 顶点简单图上最大化边数。第 3 页把 f 定为总点对数减去严格递增正整数 r 元组的最小部内点对数。总点对数固定，因此该最小化恰对应最大化跨部边数。 https://arxiv.org/pdf/2612.16388v1#page=2 https://arxiv.org/pdf/2612.16388v1#page=3",
+          "hypotheses": "r≥2 且 n≥r(r+1)/2，两个下界都含等号，并对同一个 r,n 传给两侧。图可以不连通，路径必须简单，度数采用全图且允许相等。分部必须恰有 r 个正的互异大小，且大小之和为 n。",
+          "reviewer": "site-review-MNibk1Y0LRO-4puC26NV68LPQyt_q38qFg_ZNP7inPQ",
+          "scope": "登记范围是 README 第 15 行的全称等式。第 13 行同时交代推论 10 的显式充分大阶数范围及第 6 节第 1 项的例外阶数分类背景。Trureturing 的 49 顶点构造提供否证及一个分类实例。 https://arxiv.org/pdf/2612.16388v1#page=10 https://arxiv.org/pdf/2612.16388v1#page=11 https://github.com/the-omega-institute/trureturing/blob/27dcfdaed99ed217bed4503a649deb9497d0148b/D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.lean#L204-L242",
+          "source_statement": "Caro 与 Tuza 的 arXiv:2612.16388v1 第 6 节第 1 项在第 11 页询问，固定 r 后是否从三角数门槛起每个 n 都有 g(n,r+1)=f(n,r+1)。第 2 页规定全文采用 r≥2，故冻结 README 第 15、23 行合起来量化了原问的全部参数。 https://arxiv.org/pdf/2612.16388v1#page=2 https://arxiv.org/pdf/2612.16388v1#page=11"
+        },
+        "dependencies": "Target 第 1 至 5 行导入列表求和、简单图度数与边集、游走与路径、列表链以及自然数二项式相关模块。新增 Paths 提供 Walk.IsPath，并经公开依赖取得 Walk 与 support。第 39 至 41 行由两个像集和 IsGreatest 表述取到的最大值。Mathlib 版本依据随附实施说明中的锁定提交。 https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Combinatorics/SimpleGraph/Paths.lean#L71 https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Combinatorics/SimpleGraph/Walk/Basic.lean#L54 https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Combinatorics/SimpleGraph/Walk/Basic.lean#L118",
+        "domains": "r,n 取满足两条下界的整数，在 Target 中用自然数表示。图域是 Fin n 上的全部简单图，路径域是这些图中所有端点之间满足 IsPath 的游走。分部域是恰长 r、和为 n、逐项至少为 1 且严格递增的自然数列表。两个得分集合都以自然数边数为元素。",
+        "evidence": {
+          "audit_sha256": "507101f359973f634058a3d97bdd4ebf0b7fcd7b9dde9b562817a26ca17858f7",
+          "owner_pull_request": 2,
+          "proposal_sha256": "4ddfd31eaab285ee79fc8fe0c889ef3cdc6459a87db17be39caf5884787837a9"
+        },
+        "nonvacuity": "空边图给出边数 0。令余量 d=n−r(r+1)/2≥0，升序列表 1,…,r−1,r+d 给出合法分部。两组边数都落在有限区间 [0,C(n,2)]，分别取到最大元。合法对 (8,49) 有 1024 条边的合格图，分部最大值为 1021。",
+        "preparer": "site-publication-e5debb549988b58c780d7ca9b84fe07e25555e73",
+        "reviewer": "site-review-MNibk1Y0LRO-4puC26NV68LPQyt_q38qFg_ZNP7inPQ",
+        "source_sha256": "1745e7756699aff851b0f970d81b225fad88e79d76d14b47ca39a24a5f8fa31b",
+        "target_digest": "d9ad6a8c91f2879f6bcab830259a280d13e8d0ba59d87de63fa8037484f12423"
+      },
+      "source": {
+        "authors": [
+          "Yair Caro",
+          "Zsolt Tuza"
+        ],
+        "locator": "Yair Caro and Zsolt Tuza, The Albertson–Turán problem and degree-monotone paths, arXiv:2612.16388v1, 10 December 2026. Section 6, item 1, printed and PDF p. 11, universal equality.",
+        "path": "README.md",
+        "prior_credit": "Caro and Tuza establish equality above an explicit threshold. Caro, Lauri and Zarb jointly proposed a related equality in 2014. Trureturing gives a complete formal refutation of the 2026 universal equality using a connected graph on 49 vertices.",
+        "revision": "e5debb549988b58c780d7ca9b84fe07e25555e73",
+        "sha256": "1745e7756699aff851b0f970d81b225fad88e79d76d14b47ca39a24a5f8fa31b"
+      },
+      "state": "ready",
+      "target_digest": "d9ad6a8c91f2879f6bcab830259a280d13e8d0ba59d87de63fa8037484f12423"
     }
   }
 }
