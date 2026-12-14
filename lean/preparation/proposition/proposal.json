@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "A simple path in a graph $G$ is degree-monotone if the degrees of its vertices in $G$ are nondecreasing or nonincreasing in path order. Let $mp(G)$ be the largest number of vertices on such a path.",
+      "id": "path-bound",
+      "lean_fragment": "/-- Weak monotonicity in either direction uses degrees in the entire graph. -/\ndef CaroTuzaDegreeMonotone.pathBound {n : ℕ} (G : SimpleGraph (Fin n))\n    [DecidableRel G.Adj] (r : ℕ) : Prop :=\n  ∀ (u v : Fin n) (p : G.Walk u v), p.IsPath →\n    ((p.support.IsChain fun a b => G.degree a ≤ G.degree b) ∨\n      (p.support.IsChain fun a b => G.degree b ≤ G.degree a)) →\n    p.support.length ≤ r",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $g(n,r+1)$ be the maximum number of edges of a finite undirected simple graph $G$ on $n$ vertices with $mp(G)\\le r$, allowing disconnected graphs.",
+      "id": "graph-extremum",
+      "lean_fragment": "/-- Edge counts of graphs meeting the path bound and the specified condition. -/\ndef CaroTuzaDegreeMonotone.graphEdgeCounts (n r : ℕ)\n    (condition : SimpleGraph (Fin n) → Prop) : Set ℕ :=\n  {m | ∃ (G : SimpleGraph (Fin n)) (d : DecidableRel G.Adj),\n    letI := d\n    condition G ∧ CaroTuzaDegreeMonotone.pathBound G r ∧ G.edgeFinset.card = m}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "over integer part sizes with $1\\le a_1<\\cdots<a_r$ and $\\sum_{i=1}^r a_i=n$.",
+      "id": "distinct-parts",
+      "lean_fragment": "/-- Each partition is represented by its increasing list of positive part sizes. -/\ndef CaroTuzaDegreeMonotone.validParts (n r : ℕ) (sizes : List ℕ) : Prop :=\n  sizes.length = r ∧ sizes.sum = n ∧ sizes.Pairwise (· < ·) ∧\n    ∀ a ∈ sizes, 1 ≤ a",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\binom{n}{2}-\\sum_{i=1}^{r}\\binom{a_i}{2}\n$$",
+      "id": "benchmark-score",
+      "lean_fragment": "/-- Count all vertex pairs except pairs within a part. -/\ndef CaroTuzaDegreeMonotone.totalMinusWithin (n : ℕ) (sizes : List ℕ) : ℕ :=\n  n.choose 2 - (sizes.map (fun a => a.choose 2)).sum",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $f(n,r+1)$ be the maximum of the following expression over integer part sizes with $1\\le a_1<\\cdots<a_r$ and $\\sum_{i=1}^r a_i=n$.",
+      "id": "benchmark-extremum",
+      "lean_fragment": "/-- The benchmark is the largest score realized by admissible part sizes. -/\ndef CaroTuzaDegreeMonotone.distinctPartEdgeCounts (n r : ℕ)\n    (score : List ℕ → ℕ) : Set ℕ :=\n  {m | ∃ sizes, CaroTuzaDegreeMonotone.validParts n r sizes ∧ score sizes = m}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The parameters $r,n$ are integers with $r\\ge 2$ and $n\\ge\\binom{r+1}{2}$.",
+      "id": "parameter-range",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ r n : ℕ, 2 ≤ r → (r + 1).choose 2 ≤ n → ∃ m,",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does $g(n,r+1)=f(n,r+1)$ hold for every integer pair $r,n$ in the range below?",
+      "id": "universal-equality",
+      "lean_fragment": "/-- Caro–Tuza, Section 6(1), equality for every order in the stated range. -/\ndef wishpool_target_prop : Prop :=\n  ∀ r n : ℕ, 2 ≤ r → (r + 1).choose 2 ≤ n → ∃ m,\n    IsGreatest (CaroTuzaDegreeMonotone.graphEdgeCounts n r (fun _ => True)) m ∧\n    IsGreatest (CaroTuzaDegreeMonotone.distinctPartEdgeCounts n r\n      (CaroTuzaDegreeMonotone.totalMinusWithin n)) m",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-c30d0c3dd7740668ba75f7f420465ce7dcbe4d5e",
+  "reading": {
+    "en": {
+      "contribution": "The registered Lean proposition expresses equality of the two attained maxima for every parameter pair from the triangular threshold onward. The counterexample uses eight parts with a matching removed and has 1024 edges, three more than the distinct-part benchmark.",
+      "credit": "Yair Caro and Zsolt Tuza posed the 2026 universal equality question and proved equality above an explicit threshold. Yair Caro, Josef Lauri and Christina Zarb jointly proposed the related 2014 conjecture. The fixed Trureturing refutation gives a connected counterexample on 49 vertices.",
+      "motivation": "Complete multipartite graphs with distinct part sizes have distinct degrees across parts. This limits the order of a degree-monotone path to the number of parts and gives a lower bound for the graph extremum. Caro and Tuza asked how far toward small graph orders this construction remains optimal.",
+      "statement": "A simple path in a graph $G$ is degree-monotone if the degrees of its vertices in $G$ are nondecreasing or nonincreasing in path order. Let $mp(G)$ be the largest number of vertices on such a path.\n\nLet $g(n,r+1)$ be the maximum number of edges of a finite undirected simple graph $G$ on $n$ vertices with $mp(G)\\le r$, allowing disconnected graphs. Let $f(n,r+1)$ be the maximum of the following expression over integer part sizes with $1\\le a_1<\\cdots<a_r$ and $\\sum_{i=1}^r a_i=n$.\n\n$$\n\\binom{n}{2}-\\sum_{i=1}^{r}\\binom{a_i}{2}\n$$\n\nCorollary 10 of Caro and Tuza proves that $g(n,r+1)=f(n,r+1)$ whenever $n$ is at or above an explicit $O(r^4)$ threshold. As a separate classification problem, the same item asks, for each fixed $r$, for the largest or all orders $n$ in the stated range for which some non-complete $r$-partite graph $G$ on $n$ vertices satisfies $mp(G)\\le r$ and has strictly more than $f(n,r+1)$ edges.\n\nDoes $g(n,r+1)=f(n,r+1)$ hold for every integer pair $r,n$ in the range below?",
+      "title": "Does the degree-monotone path extremum always equal the distinct-part benchmark?"
+    },
+    "zh": {
+      "contribution": "登记的 Lean 命题要求从三角数门槛起，每对合法参数下的两个边数最大值相同，且都能取到。反例从完全八部图删除一组匹配边，所得图有 1024 条边，超出互异分部基准三条。",
+      "credit": "Yair Caro 与 Zsolt Tuza 提出 2026 年的全称等式问，并证明显式门槛以上的等式。Yair Caro、Josef Lauri 与 Christina Zarb 共同提出 2014 年的相关猜想。Trureturing 的固定否证给出一个 49 顶点的连通反例。",
+      "motivation": "互异分部大小的完全多部图在各部之间具有不同的顶点度数。度单调路径所含顶点数至多等于部数，因此这类图给出图边数极值的下界。Caro 与 Tuza 询问这类构造能否在较小阶数上继续达到最优。",
+      "statement": "若一条简单路径的各顶点在原图 $G$ 中的度数沿路径顺序单调不降或单调不升，则称它为度单调路径。令 $mp(G)$ 为度单调路径所含顶点数的最大值。\n\n令 $g(n,r+1)$ 为所有满足 $mp(G)\\le r$ 的 $n$ 顶点有限无向简单图 $G$ 的最大边数，允许图不连通。令 $f(n,r+1)$ 为下列表达式在所有满足 $1\\le a_1<\\cdots<a_r$ 且 $\\sum_{i=1}^r a_i=n$ 的整数分部大小上的最大值。\n\n$$\n\\binom{n}{2}-\\sum_{i=1}^{r}\\binom{a_i}{2}\n$$\n\nCaro 与 Tuza 的推论 10 证明，当 $n$ 达到或超过一个显式的 $O(r^4)$ 门槛时，总有 $g(n,r+1)=f(n,r+1)$。同一项还提出一个分类问题。对每个固定的 $r$，在所述范围内求最大的或全部的阶数 $n$，使得存在一个有 $n$ 个顶点的非完全 $r$ 部图 $G$，满足 $mp(G)\\le r$ 且边数严格超过 $f(n,r+1)$。\n\n是否对下述范围内的每一对整数 $r,n$ 都有 $g(n,r+1)=f(n,r+1)$？",
+      "title": "度单调路径的图边数极值与互异分部基准是否总相等"
+    }
+  },
+  "repository": "lean4human/L4H-20261214-150735-EE29-DegreeMonotonePathExtremumEqualsDistinctPartBenchmark",
+  "review_scope": {
+    "boundary_cases": "在 n = C(r+1,2) 时，由第 i 部至少为 i 可知唯一分部为 1 到 r。阶数更大时把余量加在最后一部即可。路径长度按 support 的顶点数计，单点路径计一。同度相邻点同时符合两个弱单调比较。",
+    "correspondence": {
+      "conclusion": "对每对合法参数，所有满足路径上界的图的最大边数，与合法互异分部产生的最大跨部边数相等。Lean 用一个同时属于两组数值并在两组中都是最大值的自然数表达等式。",
+      "correspondence": "各对引文连续取自冻结 README 与 Target。对应关系覆盖度单调路径、图和边数、分部、跨部得分、基准最大值、全称参数域和等式。图用 Fin n 编号。整数参数和分部在各自下界下都可无损地改用自然数。",
+      "definitions": "第 2 页给出按原图度数定义的度单调路径、最大路径阶数和图极值 g。第 3 页的 Qᵣ(n) 在 r 个互异正部上最小化部内点对数，其补量 f 等于跨部点对数的最大值。第 3 页 Remark 2 给出 f ≤ g。https://arxiv.org/pdf/2612.16388v1#page=2 https://arxiv.org/pdf/2612.16388v1#page=3",
+      "hypotheses": "量化整数 r、n，要求 r ≥ 2 及 n ≥ C(r+1,2)，两个下界均含等号。图以有限无向简单图为域，允许非连通图。路径按顶点数计，部大小为恰好 r 个互异正整数，总和为 n。",
+      "reviewer": "site-review-mkbGt7AKdbxN0TQXEYDD6FDw6bt4Gloi96WjpfWSfNQ",
+      "scope": "本席按发布修订 1 的冻结文本核对来源对应和署名，并静态核对固定否证与同一命题的关系。第 6 节第 1 项的分类问按每个固定 r 求最大或全部例外阶数，作为原文上下文。推论 10 给出显式 O(r⁴) 充分门槛。https://arxiv.org/pdf/2612.16388v1#page=10 https://arxiv.org/pdf/2612.16388v1#page=11",
+      "source_statement": "Yair Caro 与 Zsolt Tuza 的 The Albertson–Turán problem and degree-monotone paths，arXiv:2612.16388v1，2026 年 12 月 10 日。印刷页与 PDF 第 11 页第 6 节第 1 项的全称等式问对应冻结 README 第 15 行。https://arxiv.org/pdf/2612.16388v1#page=11"
+    },
+    "dependencies": "冻结 Target 的四个 Mathlib 导入提供简单图和度数、列表链和求和、自然数二项式等定义。语义对应使用有限简单图重编号、无序点对计数和非空有限自然数集合有最大值。固定 Trureturing 文件作为既有结果及归功的证据。",
+    "domains": "所有满足下界的 r、n，以及 Fin n 上的全部无向简单图。路径由有限 walk 中 IsPath 的元素给出。基准的分部大小是长度为 r 的严格递增正自然数列表。",
+    "nonvacuity": "无边图满足路径上界。每个合法参数对至少有一组合法分部，两组分值都在 0 到 C(n,2) 之间，故都达到最大值。r = 8、n = 49 属于量化范围，固定反例产生严格差值。",
+    "preparer": "site-publication-c30d0c3dd7740668ba75f7f420465ce7dcbe4d5e",
+    "reviewer": "site-review-mkbGt7AKdbxN0TQXEYDD6FDw6bt4Gloi96WjpfWSfNQ",
+    "source_sha256": "7445ac4f6fd5ad7b72e7fb1b846c763c3241cb643b6bbab883bc5be6cc1bea5f",
+    "target_digest": "606806d01f8d4680035097f5e678ff3ca5a406a1556a0973af52d30200b967ea"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Yair Caro",
+      "Zsolt Tuza"
+    ],
+    "locator": "Yair Caro and Zsolt Tuza, The Albertson–Turán problem and degree-monotone paths, arXiv:2612.16388v1, 10 December 2026. Section 6, item 1, printed and PDF p. 11, universal equality.",
+    "path": "README.md",
+    "prior_credit": "Caro and Tuza establish equality above an explicit threshold. Caro, Lauri and Zarb jointly proposed a related equality in 2014. Trureturing gives a complete formal refutation of the 2026 universal equality using a connected graph on 49 vertices.",
+    "revision": "c30d0c3dd7740668ba75f7f420465ce7dcbe4d5e",
+    "sha256": "7445ac4f6fd5ad7b72e7fb1b846c763c3241cb643b6bbab883bc5be6cc1bea5f"
+  },
+  "source_digest": "7445ac4f6fd5ad7b72e7fb1b846c763c3241cb643b6bbab883bc5be6cc1bea5f",
+  "sources": {
+    "README.md": {
+      "sha256": "7445ac4f6fd5ad7b72e7fb1b846c763c3241cb643b6bbab883bc5be6cc1bea5f"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Algebra.Order.BigOperators.Group.List\nimport Mathlib.Combinatorics.SimpleGraph.DegreeSum\nimport Mathlib.Data.List.Chain\nimport Mathlib.Data.Nat.Choose.Basic\n\n/-- Weak monotonicity in either direction uses degrees in the entire graph. -/\ndef CaroTuzaDegreeMonotone.pathBound {n : ℕ} (G : SimpleGraph (Fin n))\n    [DecidableRel G.Adj] (r : ℕ) : Prop :=\n  ∀ (u v : Fin n) (p : G.Walk u v), p.IsPath →\n    ((p.support.IsChain fun a b => G.degree a ≤ G.degree b) ∨\n      (p.support.IsChain fun a b => G.degree b ≤ G.degree a)) →\n    p.support.length ≤ r\n\n/-- Edge counts of graphs meeting the path bound and the specified condition. -/\ndef CaroTuzaDegreeMonotone.graphEdgeCounts (n r : ℕ)\n    (condition : SimpleGraph (Fin n) → Prop) : Set ℕ :=\n  {m | ∃ (G : SimpleGraph (Fin n)) (d : DecidableRel G.Adj),\n    letI := d\n    condition G ∧ CaroTuzaDegreeMonotone.pathBound G r ∧ G.edgeFinset.card = m}\n\n/-- Each partition is represented by its increasing list of positive part sizes. -/\ndef CaroTuzaDegreeMonotone.validParts (n r : ℕ) (sizes : List ℕ) : Prop :=\n  sizes.length = r ∧ sizes.sum = n ∧ sizes.Pairwise (· < ·) ∧\n    ∀ a ∈ sizes, 1 ≤ a\n\n/-- Count all vertex pairs except pairs within a part. -/\ndef CaroTuzaDegreeMonotone.totalMinusWithin (n : ℕ) (sizes : List ℕ) : ℕ :=\n  n.choose 2 - (sizes.map (fun a => a.choose 2)).sum\n\n/-- The benchmark is the largest score realized by admissible part sizes. -/\ndef CaroTuzaDegreeMonotone.distinctPartEdgeCounts (n r : ℕ)\n    (score : List ℕ → ℕ) : Set ℕ :=\n  {m | ∃ sizes, CaroTuzaDegreeMonotone.validParts n r sizes ∧ score sizes = m}\n\n/-- Caro–Tuza, Section 6(1), equality for every order in the stated range. -/\ndef wishpool_target_prop : Prop :=\n  ∀ r n : ℕ, 2 ≤ r → (r + 1).choose 2 ≤ n → ∃ m,\n    IsGreatest (CaroTuzaDegreeMonotone.graphEdgeCounts n r (fun _ => True)) m ∧\n    IsGreatest (CaroTuzaDegreeMonotone.distinctPartEdgeCounts n r\n      (CaroTuzaDegreeMonotone.totalMinusWithin n)) m\n",
+    "state": "preparing",
+    "target_digest": "606806d01f8d4680035097f5e678ff3ca5a406a1556a0973af52d30200b967ea"
+  },
+  "target_id": "proposition"
+}
