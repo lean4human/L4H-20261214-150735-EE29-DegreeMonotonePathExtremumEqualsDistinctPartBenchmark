@@ -13,11 +13,11 @@
     "proposition": {
       "kind": "open-question",
       "state": "preparing",
-      "target_digest": "606806d01f8d4680035097f5e678ff3ca5a406a1556a0973af52d30200b967ea",
+      "target_digest": "d9ad6a8c91f2879f6bcab830259a280d13e8d0ba59d87de63fa8037484f12423",
       "source": {
-        "revision": "c30d0c3dd7740668ba75f7f420465ce7dcbe4d5e",
+        "revision": "e5debb549988b58c780d7ca9b84fe07e25555e73",
         "path": "README.md",
-        "sha256": "7445ac4f6fd5ad7b72e7fb1b846c763c3241cb643b6bbab883bc5be6cc1bea5f",
+        "sha256": "1745e7756699aff851b0f970d81b225fad88e79d76d14b47ca39a24a5f8fa31b",
         "authors": [
           "Yair Caro",
           "Zsolt Tuza"
