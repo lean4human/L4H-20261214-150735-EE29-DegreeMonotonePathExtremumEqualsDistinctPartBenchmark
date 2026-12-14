@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "零边游走的 support 是单点列表，IsPath 和两条链均成立。恰含 r 个顶点的路径满足弱上界。同度顶点可以出现在两个相邻位置，前提仍要求是不同顶点。Fin 0 中没有端点，辅助谓词的全称式自动成立。冻结参数域有顶点。",
+      "clause": "path-bound",
+      "conclusion": "固定 G 时，长度≤r 的全称约束等价于 mp(G)≤r。前向把约束用于实现 mp(G) 的路径，反向把任意合格路径的长度夹在 mp(G) 和 r 之下。若有长于 r 的合格路径，取连续的前 r+1 个顶点就仍是简单度单调路径。",
+      "definitions": "游走沿 G 的边，support 按游走次序保留每个顶点位置和端点。IsPath 要求 support 无重复顶点，所以其长度等于简单路径的顶点数。G.degree 是在整个 G 中的邻点数。IsChain 比较相邻位置，分别用 d(a)≤d(b) 与 d(b)≤d(a)。沿相邻位置传递即得到原文的整列弱单调。整列弱单调也逐对蕴含相应链条件。",
+      "dependencies": "Paths 定义 Walk.IsPath，并经 Walk.Basic 提供 G.Walk 和 support。Data.List.Chain 提供逐相邻项的 List.IsChain。度数运算由简单图导入链提供，数学换算用 ≤ 的传递性和简单路径顶点互异。 https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Combinatorics/SimpleGraph/Paths.lean#L71 https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Combinatorics/SimpleGraph/Walk/Basic.lean#L54 https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Combinatorics/SimpleGraph/Walk/Basic.lean#L118",
+      "hypotheses": "简单性与弱单调性都是路径长度结论的前件。相同度数由两个弱不等式保留。反向读同一条路径会交换两个比较方向，并保持顶点个数。两种方向各自给出同一个约束。",
+      "nonvacuity": "合法 n≥3，在每张图中任选一个顶点就有长度 1 的合格路径。各路径顶点数在 [1,n] 内，故 mp(G) 在该有限非空集合中取到。r=2 时，三角形沿任意三顶点路径的度数均为 2，确实违反约束。",
+      "quantifiers": "先固定 n、G、其邻接可判定实例和 r。Target 第 10 至 13 行对任意 u,v∈Fin n 及连接这两个端点的每个 G.Walk 量化。只有 p.IsPath 且至少一个度数链成立时，才要求其顶点数≤r。外层图边数集合把同一个 r 传入。",
+      "scope_and_credit": "README 第 5 行与 Target 第 7 至 13 行逐字摘录。2026 年第 2 页定义按原图度数的两向弱单调及按顶点数计阶，并将概念归于 Caro、Lauri 与 Zarb。 https://arxiv.org/pdf/2612.16388v1#page=2 https://arxiv.org/pdf/1405.1812v1#page=2",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "空边图是合法参数下的图域成员，其边数为 0。完全图的边数为 C(n,2)，其常度数哈密顿路径有 n 个顶点，合法对中 n≥r+1，因此该图超出路径界。辅助定义若使用恒假 condition 会得到空集。此外 n>0 且 r=0 时，单点路径使每张图都失败。冻结实例用恒真条件和 r≥2。",
+      "clause": "graph-extremum",
+      "conclusion": "任一合格原图通过重编号给出成员 m。反向任一成员见证本身就是原问允许的图且边数为 m。不同标号、不同实例或不同图可以给出同一个值，集合只记录值是否有见证。由此该集合的最大元等于原文的 g(n,r+1)。",
+      "definitions": "对任意 n 顶点图取与 Fin n 的双射，将每条边搬到对应顶点对。双射诱导邻点和边的双射，也把简单路径与逆向重编号一一对应，故保持原图度数、路径顶点数和边数。edgeFinset 按无序顶点对表示无向边，每条边计一次，无环保证每对含两个不同顶点。",
+      "dependencies": "DegreeSum 及其简单图依赖提供 G.degree、edgeFinset 和基数接口。Fin n 提供有限顶点域，上一条 pathBound 把度单调判据带入集合，IsGreatest 补出成员性和逐成员上界。",
+      "hypotheses": "第 19 行令 d 为局部实例。有限图的邻接可以逐对判定，并可用经典判定为任一 Adj 提供实例，因而这个存在量词保留原图域。第 39 行实参 condition 是恒真的条件，唯一实质筛选条件是 pathBound G r，也就是 mp(G)≤r。连通图与非连通图都进入量词域。",
+      "nonvacuity": "取 Fin n 上的空边图，其简单路径只能有一个顶点，所以 1≤r 给出合格见证，0 属于集合。每张简单图的边集包含于 n 个顶点的全部无序二元组，故其边数≤C(n,2)。非空有限自然数集合有最大元素，最大元素的成员性给出实际取到它的图。",
+      "quantifiers": "固定合法 n,r 后，对候选自然数 m，其集合成员资格由某张 G : SimpleGraph (Fin n) 及某个邻接可判定实例 d 见证。存在量词覆盖所有这些图。Target 第 39 行的 IsGreatest 要求同一个 m 也上界每个合格图的边数。",
+      "scope_and_credit": "README 第 7 行首句与 Target 第 15 至 20 行、39 行相应。2026 年第 2 页的极值集合只要求图阶和 mp 上界。第 3 页 Remark 2 的互异完全多部图给出其中一类可行图。 https://arxiv.org/pdf/2612.16388v1#page=2 https://arxiv.org/pdf/2612.16388v1#page=3",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "由 a₁≥1 和 aᵢ₊₁≥aᵢ+1 归纳得 aᵢ≥i。所以 n≥Σ i=C(r+1,2)。达到等号时必须逐项 aᵢ=i。低于该门槛时没有合法列表。定义本身允许 r=n=0 时的空列表且两个逐项条件真值为空泛，冻结条件 r≥2 排除该例。",
+      "clause": "distinct-parts",
+      "conclusion": "原文每个 1≤a₁<⋯<aᵣ 且 Σ aᵢ=n 的元组给出一个 validParts 见证，任一 validParts 见证按位置读出原文元组。大小列表只编码部的基数，实际的顶点标号和哪些顶点被分入哪一部无需进入该定义。",
+      "definitions": "length=r 规定恰有 r 项，sum=n 规定所有部大小的总和恰为图的阶。Pairwise (<) 要求任意先项都严格小于任意后项。它蕴含相邻严格递增，反向由 < 的传递性得到全部两两关系。∀ a∈sizes, 1≤a 要求各项为正。",
+      "dependencies": "使用 List.length、List.sum、List.Pairwise 和列表成员关系。严格多一的递推使用自然数的离散序，必要与充分的两向均使用 1+⋯+r=(r+1).choose 2。",
+      "hypotheses": "原文的 a₁,…,aᵣ 为正整数，因而有唯一的自然数表示。已给出的严格升序顺序直接成为列表顺序。若从无序的互异大小出发，只有一种升序排列，且求和在排列下不变。相同的部大小会违反严格比较，无须另外施加去重条件。",
+      "nonvacuity": "令 d=n−C(r+1,2)≥0，列表 1,2,…,r−1,r+d 有 r 项、和为 n 且最后一项至少为 r，因此逐项为正且仍严格递增。这个构造和前面的必要性一起证明，在固定 r≥2 时，分部域非空恰当且仅当三角数条件成立。",
+      "quantifiers": "固定 n,r，Target 第 23 至 25 行适用于任意自然数列表 sizes。第 34 行对这些列表作存在量化，并把长度、总和、严格两两比较和逐项正性一起传给得分见证。",
+      "scope_and_credit": "README 第 7 行的分部条件与 Target 第 22 至 25 行逐字摘录。严格的 r 部大小域来自 Caro–Tuza 第 3 页 Qᵣ(n) 的定义。 https://arxiv.org/pdf/2612.16388v1#page=3",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "大小为 1 的部贡献 C(1,2)=0，并与每个其他部各产生对应的跨部点对。空列表在辅助评分中有空和 0，在 r≥2 的见证中无法出现。总和不等于 n 的列表可能使减法截断，这些列表在第 34 行即被排除。",
+      "clause": "benchmark-score",
+      "conclusion": "评分恰等于 Σᵢ<ⱼ aᵢaⱼ，即这些部组成的完全多部图的边数。每个跨部点对只归入唯一的部对 i<j，贡献相同的不同点对仍各计一次。对合法列表最大化评分遂等价于先求 Qᵣ(n)，再从 C(n,2) 中减去它。",
+      "definitions": "n.choose 2 是 n 顶点的无序二元组数。map 逐位置把大小 a 变为 a.choose 2，sum 加总各部内部点对，保留每一项的贡献。把 Fin n 按列表大小切成不交的块，同部点对的集合彼此不交。总点对按同部与跨部分解，得到 C(n,2)=ΣᵢC(aᵢ,2)+Σᵢ<ⱼ aᵢaⱼ。",
+      "dependencies": "Data.Nat.Choose.Basic 提供 Nat.choose，List.map 与 List.sum 对逐部计数求和。上条的 sum=n 是点对分解和自然数减法无截断的关键前提。",
+      "hypotheses": "因为列表大小的总和为 n，分块覆盖恰好这 n 个顶点，同部点对总数至多 C(n,2)。因此 Lean 的自然数减法在合法输入上与通常的整数差一致。原论文以最小化同部点对数定义 f，常数 C(n,2) 固定，差值的顺序随同部和反向变化。",
+      "nonvacuity": "最小参数 (r,n)=(2,3) 的列表 [1,2] 给出 C(3,2)−C(1,2)−C(2,2)=3−0−1=2，也等于 1·2。一般合法分部的评分介于 0 与 C(n,2) 之间，故两项计数及其差都在自然数域。",
+      "quantifiers": "评分函数固定 n，对给定 sizes 取值。第 34 行用 validParts n r sizes 与 score sizes=m 的合取决定成员性，第 41 行固定 score 为 totalMinusWithin n。因此每个参与最大化的列表都继承尺寸的正性、严格性、部数和总和。",
+      "scope_and_credit": "README 第 9 至 11 行与 Target 第 27 至 29 行逐字摘录。公式是 Caro–Tuza 第 3 页以 Qᵣ(n) 表示的基准，经固定总点对数的换算得到。 https://arxiv.org/pdf/2612.16388v1#page=3",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "三角数门槛处只有 1,…,r 一组大小，像集为单元素集。固定 r≥2 而 n 低于门槛时，像集为空，IsGreatest 需要成员性，因而没有见证。原像的重数由存在量词吸收，所以同一个评分无论有多少原像，都提供同一个候选值。",
+      "clause": "benchmark-extremum",
+      "conclusion": "任一合法列表的评分属于像集，反向成员性还原一个评分见证。取像集的 IsGreatest 恰是存在一个可实现、且不小于每个合格列表评分的 m。令 Q 为可达的最小部内点对数，则每个评分≤C(n,2)−Q，达到 Q 的列表取得等号，故此最大元是论文的 f(n,r+1)。",
+      "definitions": "集合元素是评分而非列表。严格升序化让同一组部大小出现一次，不同的大小组仍可能给出相同评分。例如 r=3、n=15 时，[1,6,8] 与 [2,4,9] 均合法，平方和同为 101，评分同为 62，在像集里只占一个元素。这种合并保持最大值及其可达性。",
+      "dependencies": "依赖 validParts 给出量词域，依赖 totalMinusWithin 的点对恒等式给出具体像集。Set ℕ 的成员性提供原像，IsGreatest 的另一项提供全体成员的上界。",
+      "hypotheses": "score 是辅助定义的函数参数，由外层固定为 totalMinusWithin n。第 34 行同时要求 validParts 与评分等式，故任何成员都满足前两条给出的部尺寸及无截断条件。n 的三角数下界使合法列表存在。",
+      "nonvacuity": "把门槛余量加到最大部得到至少一个可评分列表。各部正且总和为 n，所以每项≤n，合法列表也只有有限多个。每个评分在 [0,C(n,2)] 内，非空有限值集取得最大元，同时非空有限的部内和取到最小元。两个取到性都可直接转回列表。",
+      "quantifiers": "固定 n,r 和 score，Target 第 34 行把所有合法列表的评分取像。对每个自然数 m，存在至少一个合法列表使 score sizes=m 才有成员性。第 40 至 41 行以原文的跨部点对评分实例化，并要求共同见证支配每个此类 m。",
+      "scope_and_credit": "README 第 7 行第二句与 Target 第 31 至 34 行逐字摘录，极值在第 40 至 41 行落实。来源为 Caro–Tuza 第 3 页的 Qᵣ(n) 及 f。 https://arxiv.org/pdf/2612.16388v1#page=3",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "两个下界都包括等号，最小合法对为 (2,3)。固定 r 时，n=C(r+1,2) 保留在量化中。r=1 被第一个前件排除，n 比三角数少 1 被第二个前件排除，此时即使有空边图，也没有合格分部。",
+      "clause": "parameter-range",
+      "conclusion": "在整数域叙述两条前件推出的命题，与在自然数域叙述同一蕴含等价。每个合法整数对有唯一自然数对，反向也成立。自然数域里前件失败的实例整个蕴含为真，不要求图与分部有共同最大元。",
+      "definitions": "在整数表述中 r≥2 已使 r 为正，自然数二项式 (r+1).choose 2 与整数 (r+1)r/2 相等，由相邻两整数的乘积必为偶数而无舍入。又有 r(r+1)/2≥r+1≥3，所以原文每个合法 n 也有唯一自然数表示。反向嵌入整数保持这两个非严格不等式。",
+      "dependencies": "Nat.choose 的二项式恒等式、自然数与整数间的保序嵌入，以及列表正性与严格递增蕴含 aᵢ≥i 的算术共同保证相同的参数域。",
+      "hypotheses": "第一前件把 r≥2 传给路径上界和分部构造。第二前件给出 n 的非负余量 d，并保证存在 r 个互异正部。把 r 写成函数第二自变量的 r+1 后，原文禁止 r+1 阶路径，正对应 Target 允许的最长阶 r。",
+      "nonvacuity": "取任意 r≥2 及 n=C(r+1,2)+d，d 为非负整数，即得全部合法对。特别地 (8,49) 满足 8≥2、49≥C(9,2)=36，故否证可以直接使用这组参数。",
+      "quantifiers": "Target 第 38 行依次全称量化 r,n : ℕ，并用两个前件限制同一参数对。只有 2≤r 和 (r+1).choose 2≤n 都成立后，才产生随该参数对变化的 ∃ m。",
+      "scope_and_credit": "README 第 23 行与 Target 第 37 至 38 行逐字摘录。r≥2 来自原论文第 2 页的全篇约定，n 的三角数下界来自第 11 页第 6 节第 1 项。 https://arxiv.org/pdf/2612.16388v1#page=2 https://arxiv.org/pdf/2612.16388v1#page=11",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "在 (2,3) 处，列表 [1,2] 给出 f=2，二边图达到 2 且三点路径的度数序列为 1,2,1。唯一三边图是三角形，有等度的三点路径，故 g=2。例如固定 r≥2 而 n 低于三角数门槛时，分部集合为空，无法满足 IsGreatest 的成员性。第 38 行的前件在该情形下失败，因此整个蕴含成立。",
+      "clause": "universal-equality",
+      "conclusion": "若 Target 为真，两个 IsGreatest 的成员性与上界给出 g=m=f。若 g=f，取这个共同值，由两侧的可达性和各自的上界得到同一个 m 的两个 IsGreatest。结合 f≤g，原问亦等价于每张合格图的边数≤f(n,r+1)。",
+      "definitions": "IsGreatest S m 表示 m∈S 且 ∀ x∈S，x≤m。第一项提供合格图或合法分部见证，第二项要求对所有同类见证的边数或评分成立。自然数序的反对称性保证每个集合的最大元唯一。",
+      "dependencies": "用 graphEdgeCounts 和 distinctPartEdgeCounts 的见证展开 IsGreatest，再用两组的有限非空性、自然数序反对称性及完整跨部图构造。固定上游 result 的第一析取分支正使用图侧上界与分部侧成员性形成矛盾。 https://github.com/the-omega-institute/trureturing/blob/27dcfdaed99ed217bed4503a649deb9497d0148b/D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.lean#L204-L242",
+      "hypotheses": "由空边图和合法分部见证，两组集合非空。由简单图边数上界和合法评分的点对公式，两组都有限。Remark 2 的比较也逐个取到。互异完全多部图的每部度数为 n−aᵢ，相邻顶点跨部且度数相异，弱单调路径由此严格单调，最多用 r 个度数。故每个分部评分属于合格图边数集合，得到 f≤g。",
+      "nonvacuity": "合法对 (8,49) 的构造给图侧成员 1024，分部最大元 1021 可由 [2,3,4,6,7,8,9,10] 取到。若存在共同 m，图侧上界给 1024≤m，分部侧成员性给 m≤1021，矛盾。复核的判定针对冻结陈述与来源的一致性，同时保留登记的已知否证。",
+      "quantifiers": "对每一对满足两前件的 r,n，存在一个自然数 m，同时满足两个 IsGreatest。m 可随 r,n 改变。在每一组 IsGreatest 的上界条件中，量词覆盖该组集合的全部成员。",
+      "scope_and_credit": "README 第 15 行与 Target 第 36 至 41 行逐字摘录。来自 Caro–Tuza 第 6 节第 1 项全称等式，README 第 13 行提供推论和分类背景。49 顶点形式否证归于 Trureturing。 https://arxiv.org/pdf/2612.16388v1#page=10 https://arxiv.org/pdf/2612.16388v1#page=11 https://github.com/the-omega-institute/trureturing/blob/27dcfdaed99ed217bed4503a649deb9497d0148b/D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.lean#L227-L242",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "4ddfd31eaab285ee79fc8fe0c889ef3cdc6459a87db17be39caf5884787837a9",
+  "repository": "lean4human/L4H-20261214-150735-EE29-DegreeMonotonePathExtremumEqualsDistinctPartBenchmark",
+  "reviewer_operation": "site-review-MNibk1Y0LRO-4puC26NV68LPQyt_q38qFg_ZNP7inPQ",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "修订 4、来源提交 e5debb549988b58c780d7ca9b84fe07e25555e73 和 Target SHA-256 d9ad6a8c91f2879f6bcab830259a280d13e8d0ba59d87de63fa8037484f12423 与本席审查坐标、校正恢复回执和冻结文件一致。当前 Target 与校正实施件及登记的 leanStatement 逐字节一致，含末尾换行。删除第 3 行 Paths 导入即可复得原冻结 Target，SHA-256 为 606806d01f8d4680035097f5e678ff3ca5a406a1556a0973af52d30200b967ea。README 的 SHA-256 为 1745e7756699aff851b0f970d81b225fad88e79d76d14b47ca39a24a5f8fa31b。README 第 1、5 至 15、19、23 行分别匹配英文登记的标题、题面、来源、前提，第 37 至 47 行匹配中文登记题面，第 27、29、31 行对应登记作者、定位和先前贡献。刊名、页码和版本以两份固定 PDF 核对。两份 PDF 和固定 Trureturing 源码的 SHA-256 均匹配随附 SHA256SUMS。\n\n2026 年原论文第 2 页给出弱单调路径、顶点阶数、r≥2 以及图边数极值。第 3 页的 Qᵣ(n) 是严格递增正整数 r 元组上的部内点对最小值，Remark 2 由完全多部图得到 f≤g。第 10 页推论 10 的显式 O(r⁴) 门槛含等号。第 11 页第 6 节第 1 项用 n≥C(r+1,2) 提出普遍等式，并另问固定 r 的最大或全部例外阶数。对每个合法 r，冻结题面选取前一问，覆盖三角数门槛起的全部阶数，包括低于推论 10 充分门槛的阶数。登记的 open-as-of 对应论文第一版在 2026 年 12 月 10 日的提问，prior-solution 对应所列 Trureturing 固定否证。 https://arxiv.org/pdf/2612.16388v1#page=1 https://arxiv.org/pdf/2612.16388v1#page=2 https://arxiv.org/pdf/2612.16388v1#page=3 https://arxiv.org/pdf/2612.16388v1#page=10 https://arxiv.org/pdf/2612.16388v1#page=11\n\n2014 年原论文第一版由 Yair Caro、Josef Lauri、Christina Zarb 署名。第 2 页在连通图语境引入 mp，第 11 页的极值公式采用 mp<k 并规定 k≥3，第 12 页命题 3.4 给出互异大小基准，第 13 页定理 3.5 和第 16 页猜想采用 n≥(k−1)(k+2)/2。2014 年的 f 是图极值，g 是互异部基准，与 2026 年的记号互换。置 r=k−1 后，mp<k 等价于 mp≤r，旧门槛 r(r+3)/2=C(r+1,2)+r。固定 Trureturing 早期分支采用连通域，与 2014 年引言语境一致，极值公式本身省略了连通性的重述。完整的互异 r 部图在 r≥2 时连通，所以在早期范围内，分部基准≤连通图极值≤全图极值。这解释了 2014 年共同猜想与当前全称等式的关系和登记中的分别归功。 https://arxiv.org/pdf/1405.1812v1#page=1 https://arxiv.org/pdf/1405.1812v1#page=2 https://arxiv.org/pdf/1405.1812v1#page=11 https://arxiv.org/pdf/1405.1812v1#page=12 https://arxiv.org/pdf/1405.1812v1#page=13 https://arxiv.org/pdf/1405.1812v1#page=16 https://github.com/the-omega-institute/trureturing/blob/27dcfdaed99ed217bed4503a649deb9497d0148b/D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.lean#L138-L151\n\n本席逐项展开固定 Trureturing 源码中的 HasDegreeMonotonePathBound、ValidParts、totalMinusWithin、两个边数集合和 caroTuzaClaim，换名后与冻结 Target 的正文相符。result 否定两个来源命题的析取，第 231 至 236 行使用 2026 年分支。另据源码构造独立计算，八部大小为 3,4,5,6,7,7,8,9，前五部完整保留跨部边。后三部 A,B,C 的删除匹配在 AB、AC、BC 间分别含 3、4、5 条边，覆盖这 24 个顶点各一次。完整跨部边数为 C(49,2)−Σ C(aᵢ,2)=1176−140=1036，减去 12 得 1024。度数依次为 46,45,44,43,42,41,40,39，故每一步沿边的弱度数比较自动严格，最多经过八个度数。首部和每个其他部之间的边齐全，图连通。 https://github.com/the-omega-institute/trureturing/blob/27dcfdaed99ed217bed4503a649deb9497d0148b/D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.lean#L32-L117 https://github.com/the-omega-institute/trureturing/blob/27dcfdaed99ed217bed4503a649deb9497d0148b/D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.lean#L119-L151 https://github.com/the-omega-institute/trureturing/blob/27dcfdaed99ed217bed4503a649deb9497d0148b/D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.lean#L227-L242\n\n可独立求出分部最大值。令 aᵢ=i+bᵢ，得到 0≤b₁≤⋯≤b₈ 且 Σ bᵢ=49−36=13。若最大与最小 b 至少相差 2，选最后一个最小值的下标 i 和第一个最大值的下标 j。把 bᵢ 加 1、bⱼ 减 1 仍保持非负、弱递增及总和，相邻时利用原差至少为 2。因 j>i 且 aⱼ−aᵢ≥3，平方和的改变量 2(aᵢ−aⱼ)+2<0。平方和有可达最小值，所以最优的 b 只能由前三个 1 和后五个 2 组成。得到 a=(2,3,4,6,7,8,9,10)，平方和 359，部内点对数 (359−49)/2=155，f(49,9)=1021。另将递归中的首项 a 限于 c·a+C(c,2)≤T，其中 c 是余下部数、T 是余和，每一步把下一项下界设为 a+1，终止时要求余和为 0。该约束来自严格递增，并覆盖所有合法列表，独立枚举得到 89 个八元组及相同的唯一最优列表。于是 g(49,9)≥1024>1021。该图也满足 2014 年固定分支的 k=9、n≥44，并以缺跨部边的八部图见证分类问的一个例外。 https://github.com/the-omega-institute/trureturing/blob/27dcfdaed99ed217bed4503a649deb9497d0148b/D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.lean#L153-L242\n\n沿原评审席核对两次历史证据。第 5 次结果中的证据摘要与旧冻结 evidence.json 一致，记录 Codex gpt-6 对修订 1 的题面、目标、文献、署名和已有否证进行复核。旧请求的披露回执为 accepted、HTTP 200，按排序键、紧凑分隔符和 UTF-8 对去掉 agentDisclosure 的请求计算 SHA-256，匹配回执的 7600a0c34d67b334657496825efcab0f344a447ee689cc2bb67006d41a364a15。受理请求另列 gpt-6.2-sol 的内容核对与提交复核两项角色，随后读回旧提交的 revision 2 为 submitted。第 6 次结果中的证据摘要与修订 4 的旧 evidence.json 一致，该文件记录 Codex GPT-6 对新版坐标、原文、数学量词、归功、反例和格式的复核。修订 4 被拒请求的 proposal、audit 和三项冻结坐标均与该文件相同。该请求中披露的两条 gpt-6.2-sol 角色与旧受理请求相同，并另含 replacementAttestation。这里可核实的是这些历史记录的覆盖和继承关系。此次披露对应本席新写的逐条审计、原文复查和独立数学论证。\n\n格式采用指定 Ateş 已受理样例的字段、双语纯文本 reading、supported 和 matches 值。七对摘录分别在冻结 README 与 Target 中逐字节连续出现，依原分条顺序一一对应。依赖项按冻结导入与实施说明核对。实施说明按模板固定 Mathlib 提交 56a005855ea17e0b0958f73ec801ae140b0a1679 给出公开导入链 Paths → Walk.Decomp → Walk.Subwalks → Walk.Maps → Walk.Operations → Walk.Traversal → Walk.Basic，涵盖 IsPath、Walk 与 support。本席结论依据冻结字节、登记、固定文献、声明语义及数学复算。 https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Combinatorics/SimpleGraph/Paths.lean#L71 https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Combinatorics/SimpleGraph/Walk/Basic.lean#L54 https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Combinatorics/SimpleGraph/Walk/Basic.lean#L118",
+  "source_digest": "1745e7756699aff851b0f970d81b225fad88e79d76d14b47ca39a24a5f8fa31b",
+  "target_id": "proposition"
+}
